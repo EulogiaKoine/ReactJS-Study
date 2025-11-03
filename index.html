@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4주 완성 React 속성 스터디</title>
+    <style>
+        /* * A simple modern CSS reset 
+         * https://piccalil.li/blog/a-modern-css-reset/
+         */
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #222222;
+            --primary-color: #0d6efd;
+            --primary-hover: #0b5ed7;
+            --nav-bg: #f8f9fa;
+            --nav-border: #dee2e6;
+            --code-bg: #f1f1f1;
+            --code-text: #222;
+            --border-color: #e0e0e0;
+            --toc-bg: #f8f9fa;
+            --toc-hover: #e9ecef;
+        }
+
+        html.dark {
+            --bg-color: #222222;
+            --text-color: #f1f1f1;
+            --primary-color: #4dabf7;
+            --primary-hover: #339af0;
+            --nav-bg: #333;
+            --nav-border: #444;
+            --code-bg: #333;
+            --code-text: #f1f1f1;
+            --border-color: #444;
+            --toc-bg: #2d2d2d;
+            --toc-hover: #3d3d3d;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+            line-height: 1.6;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Table of Contents Sidebar */
+        .toc-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background-color: var(--toc-bg);
+            border-right: 1px solid var(--nav-border);
+            overflow-y: auto;
+            padding: 20px;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .toc-sidebar.hidden {
+            transform: translateX(-280px);
+        }
+
+        .toc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--nav-border);
+        }
+
+        .toc-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .toc-toggle {
+            display: none;
+            cursor: pointer;
+            padding: 6px 10px;
+            border: 1px solid var(--nav-border);
+            background-color: var(--nav-bg);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-color);
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-item {
+            margin: 0;
+        }
+
+        .toc-link {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+
+        .toc-link:hover {
+            background-color: var(--toc-hover);
+        }
+
+        .toc-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 500;
+        }
+
+        /* 헤딩 레벨별 들여쓰기 */
+        .toc-item[data-level="2"] .toc-link {
+            padding-left: 12px;
+            font-weight: 600;
+        }
+
+        .toc-item[data-level="3"] .toc-link {
+            padding-left: 24px;
+            font-size: 13px;
+        }
+
+        .toc-item[data-level="4"] .toc-link {
+            padding-left: 36px;
+            font-size: 12px;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Mobile Toggle Button */
+        .mobile-toc-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 99;
+            font-size: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .toc-sidebar {
+                transform: translateX(-280px);
+            }
+
+            .toc-sidebar.visible {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-toc-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        header {
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        #theme-toggle {
+            cursor: pointer;
+            padding: 8px 12px;
+            border: 1px solid var(--nav-border);
+            background-color: var(--nav-bg);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        nav {
+            display: flex;
+            border-bottom: 2px solid var(--nav-border);
+            margin-bottom: 20px;
+        }
+
+        nav button {
+            padding: 12px 20px;
+            border: none;
+            background-color: transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-color);
+            border-bottom: 3px solid transparent;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        nav button.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        nav button:hover {
+            background-color: var(--nav-bg);
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 2em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            scroll-margin-top: 20px;
+        }
+
+        h3 {
+            font-size: 1.5em;
+            margin-top: 30px;
+            color: var(--primary-color);
+            scroll-margin-top: 20px;
+        }
+        
+        h4 {
+            font-size: 1.2em;
+            margin-top: 24px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            scroll-margin-top: 20px;
+        }
+
+        p, ul, ol {
+            font-size: 1.1em;
+            margin-bottom: 1.2em;
+        }
+
+        ul, ol {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+        
+        blockquote {
+            border-left: 4px solid var(--primary-color);
+            padding: 10px 20px;
+            margin: 20px 0;
+            background-color: var(--nav-bg);
+            border-radius: 4px;
+        }
+        
+        blockquote p {
+            margin-bottom: 0.5em;
+        }
+
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 1.5em;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9em;
+        }
+
+        /* 코드 하이라이팅용 클래스 */
+        .comment { color: #868e96; }
+        .keyword { color: #3b5bdb; }
+        html.dark .keyword { color: #748ffc; }
+        .string { color: #087f5b; }
+        html.dark .string { color: #69db7c; }
+        .function { color: #c92a2a; }
+        html.dark .function { color: #ff8787; }
+
+        /* a 스타일 */
+        a, a:visited {
+            display: inline-block;
+
+            text-decoration: inherit;
+            color: inherit;
+            font-style: inherit;
+
+            transition: filter 0.1s ease,
+                        text-decoration 0.2s ease-out,
+                        transform 0.2s ease-out,
+                        text-shadow 0.2s ease-out;
+            text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); /* 투명하고 번짐 없는 상태 */
+
+        }
+        a:hover {
+            text-decoration: underline;
+            transform: translateY(-3px);
+            /* (수평 0px, 수직 3px, 번짐 4px, 색상) */
+            text-shadow: 0px 3px 4px rgba(0, 0, 0, 0.4);
+        }
+        a:active {
+            filter: brightness(1.2) saturate(0.6);
+        }
+        a::after {
+            content: "🔗"
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Table of Contents Sidebar -->
+        <aside class="toc-sidebar" id="tocSidebar">
+            <div class="toc-header">
+                <h3 class="toc-title">📚 목차</h3>
+                <button class="toc-toggle" id="tocToggleBtn" stlye="display: none;">숨기기</button>
+            </div>
+            <ul class="toc-list" id="tocList">
+                <!-- TOC items will be generated dynamically -->
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <div class="container">
+                <header>
+                    <h1>4주 완성 React 속성 스터디</h1>
+                    <button id="theme-toggle">테마 전환</button>
+                </header>
+
+                <nav>
+                    <button class="nav-tab active" data-target="week1">1주차</button>
+                    <button class="nav-tab" data-target="week2">2주차</button>
+                    <button class="nav-tab" data-target="week3">3주차</button>
+                    <button class="nav-tab" data-target="week4">4주차</button>
+                </nav>
+
+                <main id="mainContentArea">
+
+                    <!--------------- Week 1 ---------------->
+
+                    <section id="week1" class="content-section active">
+                        <h2>1주차: React 맛보기와 '왜' React인가 (JS 복습)</h2>
+                        <h3>🎯 목표</h3>
+                        <ul>
+                            <li>React가 사용하는 <strong>필수 JS 문법</strong>을 복습합니다.</li>
+                            <li>React가 왜 편리한지(선언형 프로그래밍) 이해합니다.</li>
+                            <li>Vite를 통해 React 개발 환경을 구축합니다.</li>
+                        </ul>
+
+                        <h3>📚 JS for React (필수)</h3>
+                        <p>React는 JavaScript 라이브러리입니다. React 코드를 작성하려면 ES6+ 문법에 익숙해야 합니다. 아래 문법들은 거의 모든 React 코드에서 매일 사용됩니다.</p>
+                        
+                        <h4>
+                            <a href="https://velog.io/@gulggum/자바스크립트-렉시컬-스코프-Lexical-Scope" target="_blank">
+                                1. 화살표 함수 (Arrow Functions)
+                            </a>
+                        </h4>
+                        <p><code>function()</code> 대신 <code>() => {}</code>를 사용합니다. 코드가 간결해지고, <code>this</code> 바인딩 문제를 피할 수 있습니다.</p>
+<pre><code><span class="comment">// 기존 방식</span>
+<span class="keyword">function</span> <span class="function">handleClick</span>() {
+  console.log("클릭!");
+}
+
+<span class="comment">// 화살표 함수</span>
+<span class="keyword">const</span> <span class="function">handleClick</span> = () => {
+  console.log("클릭!");
+};
+
+<span class="comment">// 한 줄짜리는 중괄호와 return 생략 가능</span>
+<span class="keyword">const</span> <span class="function">add</span> = (a, b) => a + b;
+</code></pre>
+
+                        <h4><a href="https://inpa.tistory.com/entry/JS-📚-Array-메소드-✏️-정리" target="_blank">
+                            2. map(), filter() - 배열 메서드
+                        </a></h4>
+                        <p><strong>(매우 중요)</strong> React에서 배열 데이터를 UI로 렌더링할 때 가장 많이 사용합니다.</p>
+
+                        <h4><a href="https://ko.javascript.info/destructuring-assignment" target="_blank">
+                            3. 구조 분해 할당 (Destructuring)
+                        </a></h4>
+                        <p>객체나 배열에서 값을 쉽게 추출합니다.</p>
+
+                        <br><br><hr>
+                        <h3>⚛️ React란 무엇인가?</h3>
+                        <h4>1. React의 정의</h4>
+                <p>React는 Meta(Facebook)에서 만든 <strong>'사용자 인터페이스(UI)를 만들기 위한 JavaScript 라이브러리'</strong>입니다. 주로 SPA(Single Page Application)를 개발할 때 사용됩니다.</p>
+                <p><i>&nbsp; <a href="https://react.dev/learn" target="_blank" style="color: gray;">→ 공식 튜토리얼 방문하기(en)</a></i></p>
+                <p><i>&nbsp; <a href="https://www.youtube.com/playlist?list=PLfLgtT94nNq0qTRunX9OEmUzQv4lI4pnP" target="_blank" style="color: gray;">→ 유튜브로 보기(코딩애플)</a></i></p>
+                <p><i>&nbsp; <a href="https://wikidocs.net/273862" target="_blank" style="color: gray;">→ 위키독스(쉬운 버전)</a></i></p>
+
+                <h4>2. React를 사용하는 이유</h4>
+                <ul>
+                    <li><strong>컴포넌트 기반:</strong> UI를 독립적인 조각(컴포넌트)으로 나눠 재사용하고 관리하기 쉽습니다.</li>
+                    <li><strong>선언형 프로그래밍:</strong> "어떻게 그릴지"가 아니라 "무엇을 그릴지"만 작성합니다. React가 알아서 DOM을 업데이트합니다.</li>
+                    <li><strong>Virtual DOM:</strong> 효율적인 렌더링으로 성능이 좋습니다.</li>
+                    <li><strong>풍부한 생태계:</strong> 다양한 라이브러리와 커뮤니티 지원이 있습니다.</li>
+                </ul>
+
+                <h4><a href="https://wikidocs.net/273875" target="_blank">
+                    3. JSX (JavaScript XML)
+                </a></h4>
+                <p>JavaScript 파일 안에서 HTML과 유사한 마크업을 작성할 수 있게 해주는 문법 확장입니다. React에서 UI를 표현하는 방법입니다.</p>
+<pre><code><span class="comment">// JSX 예시</span>
+<span class="keyword">const</span> element = &lt;h1&gt;안녕, React!&lt;/h1&gt;;
+
+<span class="comment">// JavaScript 표현식을 {} 안에 넣을 수 있습니다</span>
+<span class="keyword">const</span> name = "김개발";
+<span class="keyword">const</span> greeting = &lt;h1&gt;안녕, {name}!&lt;/h1&gt;;
+
+<span class="comment">// 여러 줄은 ()로 감쌉니다</span>
+<span class="keyword">const</span> component = (
+  &lt;div&gt;
+    &lt;h1&gt;제목&lt;/h1&gt;
+    &lt;p&gt;내용&lt;/p&gt;
+  &lt;/div&gt;
+);
+</code></pre>
+                <p><strong>주의사항:</strong> JSX는 JavaScript이므로 HTML과 약간 다릅니다. <code>class</code> → <code>className</code>, <code>onclick</code> → <code>onClick</code> (카멜 케이스)</p>
+
+
+                <br><br><hr>
+                <h3>💻 실습: Vite로 React 프로젝트 생성</h3>
+                <p><strong><a href="https://velog.io/@hannah3406/Vite에-대해-알아보자-1" target="_blank">Vite</a></strong>는 <strong><a href="https://velog.io/@jojeon4515/React-Create-React-AppCRA-이란" target="_blank">Create React App(CRA)</a></strong>보다 훨씬 빠른 차세대 빌드 도구입니다. 개발 서버 시작이 거의 즉시 되고, 파일 저장 시 변경사항이 빠르게 반영됩니다.</p>
+
+                <h4>설치 및 실행</h4>
+<pre><code><span class="comment"># 1. 프로젝트 생성 (프레임워크: React, 언어: JavaScript 선택)</span>
+$ npm create vite@latest my-react-app
+
+<span class="comment"># 2. 폴더로 이동</span>
+$ cd my-react-app
+
+<span class="comment"># 3. 패키지 설치</span>
+$ npm install
+
+<span class="comment"># 4. 개발 서버 실행</span>
+$ npm run dev
+
+<span class="comment"># 브라우저에서 http://localhost:5173 접속</span>
+</code></pre>
+
+                <h4>첫 수정 해보기</h4>
+                <p><code>src/App.jsx</code> 파일을 열어 내용을 모두 지우고 다음을 입력해보세요:</p>
+<pre><code><span class="keyword">function</span> <span class="function">App</span>() {
+  <span class="keyword">return</span> (
+    &lt;div&gt;
+      &lt;h1&gt;Hello React!&lt;/h1&gt;
+      &lt;p&gt;React 세계에 오신 것을 환영합니다.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="keyword">export default</span> App;
+</code></pre>
+                <p>파일을 저장하면 브라우저가 자동으로 새로고침되며 변경사항이 반영됩니다. 이것이 Vite의 <strong><a href="https://hooninedev.com/240710/" target="_blank">HMR(Hot Module Replacement)</a></strong> 기능입니다.</p>
+
+                <hr/>
+                <h4>정적 페이지로 빌드하기</h4>
+                <p>React를 이용해 컴포넌트 기반으로 개발하면서도, 백엔드는 불필요한 경우가 있습니다. 이때 Github Pages와 같은 호스팅 도구를 이용하기 위해 정적 페이지로 빌드하여 간편하게 사용할 수 있습니다.</p>
+                <p><code>npm run dev</code>로 페이지 테스트를 완료했다면, 동일 디렉토리에서 다음 명령어를 실행하여 빌드를 진행합니다.</p>
+<pre><code><span class="keyword">npm</span> run build</code></pre>
+                <p>성공적으로 완료되면 프로젝트 루트에 <code>dist</code>라는 폴더가 생성됩니다. 이때 진입점은 <code>index.html</code>이나, <code>vite.config.js</code>의 <code>build.rollOptions.output</code>에서 entry나 name을 직접 지정하여 변경 가능합니다.</p>
+                <p>배포하기 전, 빌드된 <code>dist</code> 폴더의 결과물이 잘 작동하는지 아래 명령어를 통해 로컬 서버로 확인해볼 수 있습니다.</p>
+<pre><code><span class="keyword">npm</span> run preview</code></pre>
+
+                <br>
+                <p><strong>⚠️문제:</strong> GitHub Pages는 배포 소스 폴더로 <code>dist</code>를 지정할 수 없습니다. <code>/</code> (루트) 또는 <code>/docs</code> 폴더만 선택할 수 있습니다.</p>
+                <p><strong>해결:</strong> Vite의 빌드 출력 폴더를 <code>docs</code>로 변경합니다. <code>vite.config.js</code> 파일을 열어 다음과 같이 <code>build.outDir</code>과 <code>base</code>를 설정하세요:</p>
+<pre><code><span class="keyword">import</span> { <span class="function">defineConfig</span> } <span class="keyword">from</span> 'vite'
+
+<span class="keyword">export default</span> <span class="function">defineConfig</span>({
+&nbsp; <span class="comment">// ⚠️ base는 GitHub 저장소 이름으로 설정해야 합니다. (예: '/my-repo/')</span>
+&nbsp; base: '/&lt;YOUR_REPOSITORY_NAME&gt;/', 
+&nbsp; build: {
+&nbsp; &nbsp; outDir: 'docs' <span class="comment">// 출력 폴더를 'docs'로 변경</span>
+&nbsp; }
+})
+</code></pre>
+                <p>이제 <code>npm run build</code> 명령을 실행하면 <code>dist</code> 폴더 대신 <code>docs</code> 폴더에 빌드 결과물이 생성됩니다.</p>
+                <p>GitHub 저장소의 <strong>Settings &gt; Pages</strong>에서 배포 브랜치(예: <code>main</code>)의 <strong><code>/docs</code></strong> 폴더를 소스로 지정하면 정상적으로 배포됩니다.</p>
+            </section>
+
+
+            <!--------------- Week 2 ---------------->
+
+
+                    <section id="week2" class="content-section">
+                        <h2>2주차: 컴포넌트와 정적 데이터 (Props)</h2>
+                <h3>🎯 목표</h3>
+                <ul>
+                    <li>컴포넌트를 '재사용 가능한 부품'으로 이해하고 파일을 분리합니다.</li>
+                    <li><code>Props</code>를 사용해 부모→자식으로 데이터를 전달합니다.</li>
+                    <li>CSS Modules로 스타일을 격리하여 적용합니다.</li>
+                </ul>
+
+                <h3>📚 핵심 개념</h3>
+                <h4><a href="https://tech.kakaoent.com/front-end/2022/221020-component-abstraction/" target="_blank">
+                    1. 컴포넌트 (Component)
+                </a></h4>
+                <p>컴포넌트는 UI를 독립적이고 재사용 가능한 조각으로 나눈 것입니다. JavaScript 함수처럼 동작하며, JSX를 반환합니다. React 앱은 여러 컴포넌트가 조합되어 만들어집니다.</p>
+<pre><code><span class="comment">// 컴포넌트는 대문자로 시작해야 합니다</span>
+<span class="keyword">function</span> <span class="function">Button</span>() {
+  <span class="keyword">return</span> &lt;button&gt;클릭하세요&lt;/button&gt;;
+}
+
+<span class="comment">// 다른 컴포넌트에서 사용</span>
+<span class="keyword">function</span> <span class="function">App</span>() {
+  <span class="keyword">return</span> (
+    &lt;div&gt;
+      &lt;Button /&gt;
+      &lt;Button /&gt;
+      &lt;Button /&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+                <p><strong>컴포넌트를 언제 분리해야 할까요?</strong></p>
+                <ul>
+                    <li>같은 UI가 여러 곳에서 반복될 때</li>
+                    <li>하나의 컴포넌트가 너무 길어지고 복잡해질 때 (100줄 이상)</li>
+                    <li>독립적인 기능 단위로 나눌 수 있을 때 (예: 헤더, 푸터, 사이드바)</li>
+                </ul>
+
+                <h4><a href="https://ko.react.dev/learn/passing-props-to-a-component" target="_blank">
+                    2. Props (Properties)
+                </a></h4>
+                <p>Props는 컴포넌트에 전달하는 '속성'입니다. HTML 태그의 속성(attribute)과 비슷하지만, <strong>모든 JavaScript 값(문자열, 숫자, 배열, 객체, 함수 등)</strong>을 전달할 수 있습니다.</p>
+<pre><code><span class="comment">// Props 전달하기</span>
+&lt;<span class="function">ProfileCard</span> 
+  name="홍길동" 
+  age={25} 
+  isOnline={true}
+  hobbies={["독서", "코딩"]}
+/&gt;
+
+<span class="comment">// Props 받기 (1) - 객체로 받기</span>
+<span class="keyword">function</span> <span class="function">ProfileCard</span>(props) {
+  <span class="keyword">return</span> &lt;div&gt;{props.name}은 {props.age}살입니다.&lt;/div&gt;;
+}
+
+<span class="comment">// Props 받기 (2) - 구조 분해 (권장)</span>
+<span class="keyword">function</span> <span class="function">ProfileCard</span>({ name, age }) {
+  <span class="keyword">return</span> &lt;div&gt;{name}은 {age}살입니다.&lt;/div&gt;;
+}
+</code></pre>
+                <p><strong>Props의 특징:</strong></p>
+                <ul>
+                    <li><strong>읽기 전용:</strong> 자식 컴포넌트는 받은 Props를 수정할 수 없습니다.</li>
+                    <li><strong>단방향 데이터 흐름:</strong> 부모 → 자식 방향으로만 전달됩니다.</li>
+                    <li><strong>기본값 설정 가능:</strong> Props가 전달되지 않았을 때의 기본값을 정할 수 있습니다.</li>
+                </ul>
+<pre><code><span class="comment">// Props 기본값 설정</span>
+<span class="keyword">function</span> <span class="function">Button</span>({ text = "클릭", color = "blue" }) {
+  <span class="keyword">return</span> &lt;button style={{ backgroundColor: color }}&gt;{text}&lt;/button&gt;;
+}
+
+<span class="comment">// Props 없이 호출하면 기본값 사용</span>
+&lt;Button /&gt; <span class="comment">// "클릭" 버튼이 표시됨</span>
+&lt;Button text="제출" color="green" /&gt; <span class="comment">// "제출" 버튼</span>
+</code></pre>
+
+                <h4><a href="https://velog.io/@cooljp95/React-애플리케이션의-스타일을-지정하는-가장-좋은-방" target="_blank">
+                    3. 스타일링 (CSS Modules)
+                </a></h4>
+                <p>CSS Modules는 CSS 클래스 이름을 자동으로 고유하게 만들어 스타일 충돌을 방지합니다. 파일명을 <code>.module.css</code>로 만들면 됩니다.</p>
+<pre><code><span class="comment">// Button.module.css</span>
+.button {
+  padding: 10px 20px;
+  border-radius: 4px;
+}
+
+<span class="comment">// Button.jsx</span>
+<span class="keyword">import</span> styles <span class="keyword">from</span> <span class="string">'./Button.module.css'</span>;
+
+<span class="keyword">function</span> <span class="function">Button</span>() {
+  <span class="keyword">return</span> &lt;button <span class="function">className</span>={styles.button}&gt;클릭&lt;/button&gt;;
+  <span class="comment">// 실제 렌더링: &lt;button class="Button_button__abc123"&gt;</span>
+}
+</code></pre>
+
+
+                <br><br><hr>
+                <h3>💻 실습: 프로필 카드 컴포넌트 만들기</h3>
+                
+                <h4>1단계: 컴포넌트 파일 생성</h4>
+                <p><code>src/components</code> 폴더를 만들고 <code>ProfileCard.jsx</code>와 <code>ProfileCard.module.css</code> 파일을 생성하세요.</p>
+
+                <h4><code>src/components/ProfileCard.jsx</code></h4>
+<pre><code><span class="keyword">import</span> styles <span class="keyword">from</span> <span class="string">'./ProfileCard.module.css'</span>;
+
+<span class="keyword">function</span> <span class="function">ProfileCard</span>({ name, job, image, email }) {
+  <span class="keyword">return</span> (
+    &lt;div <span class="function">className</span>={styles.card}&gt;
+      &lt;img 
+        <span class="function">src</span>={image} 
+        <span class="function">alt</span>={`\${name}의 프로필`}
+        <span class="function">className</span>={styles.profileImage} 
+      /&gt;
+      &lt;div <span class="function">className</span>={styles.info}&gt;
+        &lt;h4 <span class="function">className</span>={styles.name}&gt;{name}&lt;/h4&gt;
+        &lt;p <span class="function">className</span>={styles.job}&gt;{job}&lt;/p&gt;
+        {email &amp;&amp; &lt;p <span class="function">className</span>={styles.email}&gt;{email}&lt;/p&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="keyword">export default</span> ProfileCard;
+</code></pre>
+
+                <h4><code>src/components/ProfileCard.module.css</code></h4>
+<pre><code>.card {
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  width: 250px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+  background-color: white;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.profileImage {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 16px;
+  border: 3px solid #f0f0f0;
+}
+/* ... (기타 스타일 생략) ... */
+.name {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+.job {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+}
+
+<span class="comment">/* 다크모드 대응 */</span>
+html.dark .card {
+  background-color: #2d2d2d;
+  border-color: #444;
+}
+html.dark .name { color: #eee; }
+html.dark .job { color: #bbb; }
+</code></pre>
+
+                <h4><code>src/App.jsx</code></h4>
+<pre><code><span class="keyword">import</span> ProfileCard <span class="keyword">from</span> <span class="string">'./components/ProfileCard'</span>;
+<span class="keyword">import</span> <span class="string">'./App.css'</span>;
+
+<span class="keyword">function</span> <span class="function">App</span>() {
+  <span class="keyword">return</span> (
+    &lt;div <span class="function">className</span>=<span class="string">"app-container"</span>&gt;
+      &lt;h1&gt;우리 동아리 멤버&lt;/h1&gt;
+      &lt;div <span class="function">className</span>=<span class="string">"profile-list"</span>&gt;
+        &lt;ProfileCard 
+          name="김리액" 
+          job="프론트엔드 개발자" 
+          image="https://via.placeholder.com/120"
+          email="kim.react@example.com"
+        /&gt;
+        &lt;ProfileCard 
+          name="박자바" 
+          job="백엔드 개발자" 
+          image="https://via.placeholder.com/120"
+          email="park.java@example.com"
+        /&gt;
+        &lt;ProfileCard 
+          name="이노드" 
+          job="풀스택 개발자" 
+          image="https://via.placeholder.com/120"
+        /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="keyword">export default</span> App;
+</code></pre>
+
+                <h4><code>src/App.css</code></h4>
+<pre><code>.app-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.profile-list {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+</code></pre>
+                <p>이제 <code>npm run dev</code>로 개발 서버를 실행하고, Props 값을 변경하거나 새로운 ProfileCard를 추가해보세요. 같은 컴포넌트를 다른 데이터로 재사용하는 것이 React의 핵심입니다.</p>
+            </section>
+
+
+                    <!--------------- Week 3 ---------------->
+
+                    <section id="week3" class="content-section">
+                <h2>3주차: 동적 데이터와 상호작용 (State)</h2>
+                <h3>🎯 목표</h3>
+                <ul>
+                    <li>React의 핵심, <code>useState</code> Hook으로 변경되는 데이터를 다룹니다.</li>
+                    <li><code>onClick</code>, <code>onChange</code> 등 이벤트 핸들링을 배웁니다.</li>
+                    <li>배열/객체 State 업데이트 시 불변성 원칙을 이해합니다.</li>
+                    <li>조건부 렌더링으로 동적 UI를 구현합니다.</li>
+                </ul>
+
+                <h3>📚 핵심 개념</h3>
+                <h4><a href="https://velog.io/@rookieand/React의-state-그리고-useState에-대해-더-알고-싶어졌다" target="_blank">
+                    1. State와 useState
+                </a></h4>
+                <p><strong>Props</strong>가 부모에게 받은 '읽기 전용 데이터'라면, <strong>State</strong>는 컴포넌트가 스스로 관리하는 '변경 가능한 데이터'입니다. State가 변경되면 React가 자동으로 컴포넌트를 다시 렌더링하여 UI를 업데이트합니다.</p>
+                
+                <blockquote>
+                    <p><strong>왜 일반 변수가 아니라 useState를 써야 할까?</strong></p>
+                    <p>일반 변수를 변경해도 React는 변화를 감지하지 못해 화면이 업데이트되지 않습니다. <code>useState</code>는 변경사항을 React에 알려 자동으로 재렌더링을 트리거합니다.</p>
+                </blockquote>
+
+<pre><code><span class="keyword">import</span> { useState } <span class="keyword">from</span> <span class="string">'react'</span>;
+
+<span class="keyword">function</span> <span class="function">Counter</span>() {
+  <span class="comment">// [state 변수, state 업데이트 함수] = useState(초기값)</span>
+  <span class="keyword">const</span> [count, setCount] = <span class="function">useState</span>(0);
+
+  <span class="keyword">const</span> <span class="function">increment</span> = () => {
+    <span class="comment">// ❌ 잘못된 방법: 직접 수정</span>
+    <span class="comment">// count = count + 1;</span>
+    
+    <span class="comment">// ✅ 올바른 방법: set 함수 사용</span>
+    <span class="function">setCount</span>(count + 1);
+  };
+
+  <span class="keyword">const</span> <span class="function">decrement</span> = () => {
+    <span class="function">setCount</span>(count - 1);
+  };
+
+  <span class="keyword">return</span> (
+    &lt;div&gt;
+      &lt;h2&gt;카운터: {count}&lt;/h2&gt;
+      &lt;button <span class="function">onClick</span>={increment}&gt;+1&lt;/button&gt;
+      &lt;button <span class="function">onClick</span>={decrement}&gt;-1&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+
+                <h4><a href="https://laurent.tistory.com/entry/React-React의-이벤트-시스템-이해하기" target="_blank">
+                    2. 이벤트 핸들링
+                </a></h4>
+                <p>React에서 이벤트는 HTML과 달리 카멜 케이스(camelCase)를 사용합니다. 함수를 직접 전달하며, <code>()</code>를 붙이면 즉시 실행되므로 주의해야 합니다.</p>
+<pre><code><span class="keyword">function</span> <span class="function">EventExample</span>() {
+  <span class="keyword">const</span> [input, setInput] = <span class="function">useState</span>('');
+
+  <span class="comment">// 이벤트 객체를 받아 처리</span>
+  <span class="keyword">const</span> <span class="function">handleInputChange</span> = (e) => {
+    <span class="function">setInput</span>(e.target.value);
+  };
+
+  <span class="keyword">const</span> <span class="function">handleSubmit</span> = (e) => {
+    e.preventDefault(); <span class="comment">// 폼 제출 시 페이지 새로고침 방지</span>
+    console.log('제출된 값:', input);
+  };
+
+  <span class="keyword">return</span> (
+    &lt;form <span class="function">onSubmit</span>={handleSubmit}&gt;
+      &lt;input 
+        <span class="function">type</span>=<span class="string">"text"</span>
+        <span class="function">value</span>={input}
+        <span class="function">onChange</span>={handleInputChange}
+        <span class="function">placeholder</span>=<span class="string">"입력하세요"</span>
+      /&gt;
+      <span class="comment">&lt;!-- ❌ onClick={handleSubmit()} - 즉시 실행됨 --&gt;</span>
+      <span class="comment">&lt;!-- ✅ onClick={handleSubmit} - 클릭 시 실행됨 --&gt;</span>
+      &lt;button <span class="function">type</span>=<span class="string">"submit"</span>&gt;제출&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+</code></pre>
+
+                <h4>3. 불변성 (Immutability) ⚠️ 중요(<i style="color: lightgray;"><a href="https://seo0yoon.tistory.com/110" target="_blank">참조형 State</a></i>)</h4>
+                <p>배열이나 객체 State를 업데이트할 때는 <strong>기존 것을 직접 수정하지 않고, 새로운 복사본을 만들어 set 함수에 전달</strong>해야 합니다. React는 참조값이 바뀌었는지를 확인하여 재렌더링 여부를 결정하기 때문입니다.</p>
+<pre><code><span class="comment">// ❌ 나쁜 예: 직접 수정 (돌연변이)</span>
+<span class="keyword">const</span> <span class="function">addTodo</span> = () => {
+  todos.push(newTodo); <span class="comment">// 기존 배열을 직접 수정</span>
+  <span class="function">setTodos</span>(todos); <span class="comment">// React는 변화를 감지하지 못함</span>
+};
+
+<span class="comment">// ✅ 좋은 예: 스프레드 연산자로 복사</span>
+<span class="keyword">const</span> <span class="function">addTodo</span> = () => {
+  <span class="function">setTodos</span>([...todos, newTodo]); <span class="comment">// 새 배열 생성</span>
+};
+
+<span class="comment">// 배열에서 항목 제거</span>
+<span class="keyword">const</span> <span class="function">removeTodo</span> = (id) => {
+  <span class="function">setTodos</span>(todos.<span class="function">filter</span>(todo => todo.id !== id));
+};
+
+<span class="comment">// 배열 항목 수정</span>
+<span class="keyword">const</span> <span class="function">toggleTodo</span> = (id) => {
+  <span class="function">setTodos</span>(todos.<span class="function">map</span>(todo => 
+    todo.id === id 
+      ? { ...todo, completed: !todo.completed }
+      : todo
+  ));
+};
+</code></pre>
+
+                <h4><a href="https://velog.io/@choco1drink/React-React의-조건부-렌더링" target="_blank">
+                    4. 조건부 렌더링
+                </a></h4>
+                <p>State 값에 따라 다른 UI를 보여주는 방법입니다. JavaScript의 조건문과 논리 연산자를 활용합니다.</p>
+<pre><code><span class="keyword">function</span> <span class="function">LoginButton</span>() {
+  <span class="keyword">const</span> [isLoggedIn, setIsLoggedIn] = <span class="function">useState</span>(false);
+
+  <span class="comment">// 방법 2: 삼항 연산자 (권장)</span>
+  <span class="keyword">return</span> (
+    &lt;div&gt;
+      {isLoggedIn ? (
+        &lt;button <span class="function">onClick</span>={() => <span class="function">setIsLoggedIn</span>(false)}&gt;로그아웃&lt;/button&gt;
+      ) : (
+        &lt;button <span class="function">onClick</span>={() => <span class="function">setIsLoggedIn</span>(true)}&gt;로그인&lt;/button&gt;
+      )}
+    &lt;/div&gt;
+  );
+
+  <span class="comment">// 방법 3: && 연산자 (조건이 true일 때만 렌더링)</span>
+  <span class="keyword">return</span> (
+    &lt;div&gt;
+      {isLoggedIn &amp;&amp; &lt;p&gt;환영합니다!&lt;/p&gt;}
+      {!isLoggedIn &amp;&amp; &lt;p&gt;로그인이 필요합니다.&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+
+                <br><br><hr>
+                <h3>💻 실습: 투두 리스트 (Todo List)</h3>
+                <p>입력, 추가, 삭제, 완료 표시 기능이 있는 투두 리스트를 만들어봅니다. 여러 개의 State와 불변성 업데이트를 실습합니다.</p>
+                
+                <h4><code>src/components/TodoList.jsx</code></h4>
+<pre><code><span class="keyword">import</span> { useState } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> styles <span class="keyword">from</span> <span class="string">'./TodoList.module.css'</span>;
+
+<span class="keyword">function</span> <span class="function">TodoList</span>() {
+  <span class="keyword">const</span> [todos, setTodos] = <span class="function">useState</span>([
+    { id: 1, text: 'React 공부하기', completed: false },
+    { id: 2, text: '저녁 먹기', completed: false }
+  ]);
+  <span class="keyword">const</span> [input, setInput] = <span class="function">useState</span>('');
+
+  <span class="keyword">const</span> <span class="function">handleInputChange</span> = (e) => {
+    <span class="function">setInput</span>(e.target.value);
+  };
+
+  <span class="keyword">const</span> <span class="function">addTodo</span> = () => {
+    <span class="keyword">if</span> (input.trim() === '') <span class="keyword">return</span>;
+    <span class="keyword">const</span> newTodo = { id: Date.now(), text: input, completed: false };
+    <span class="function">setTodos</span>([...todos, newTodo]); <span class="comment">// 불변성 유지</span>
+    <span class="function">setInput</span>('');
+  };
+
+  <span class="keyword">const</span> <span class="function">toggleTodo</span> = (id) => {
+    <span class="function">setTodos</span>(todos.<span class="function">map</span>(todo =>
+      todo.id === id
+        ? { ...todo, completed: !todo.completed }
+        : todo
+    ));
+  };
+
+  <span class="keyword">const</span> <span class="function">deleteTodo</span> = (id) => {
+    <span class="function">setTodos</span>(todos.<span class="function">filter</span>(todo => todo.id !== id));
+  };
+
+  <span class="keyword">return</span> (
+    &lt;div <span class="function">className</span>={styles.container}&gt;
+      &lt;h2&gt;📝 My Todo List&lt;/h2&gt;
+      &lt;div <span class="function">className</span>={styles.inputGroup}&gt;
+        &lt;input 
+          <span class="function">type</span>=<span class="string">"text"</span> 
+          <span class="function">value</span>={input} 
+          <span class="function">onChange</span>={handleInputChange}
+          <span class="function">className</span>={styles.input}
+        /&gt;
+        &lt;button <span class="function">onClick</span>={addTodo} <span class="function">className</span>={styles.addButton}&gt;추가&lt;/button&gt;
+      &lt;/div&gt;
+      
+      {todos.length === 0 ? (
+        &lt;p&gt;할 일이 없습니다! 🎉&lt;/p&gt;
+      ) : (
+        &lt;ul <span class="function">className</span>={styles.todoList}&gt;
+          {todos.<span class="function">map</span>(todo => (
+            &lt;li <span class="function">key</span>={todo.id} <span class="function">className</span>={styles.todoItem}&gt;
+              &lt;input
+                <span class="function">type</span>=<span class="string">"checkbox"</span>
+                <span class="function">checked</span>={todo.completed}
+                <span class="function">onChange</span>={() => <span class="function">toggleTodo</span>(todo.id)}
+              /&gt;
+              &lt;span <span class="function">style</span>={{ textDecoration: todo.completed ? 'line-through' : 'none' }}&gt;
+                {todo.text}
+              &lt;/span&gt;
+              &lt;button <span class="function">onClick</span>={() => <span class="function">deleteTodo</span>(todo.id)}&gt;삭제&lt;/button&gt;
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+      )}
+    &lt;/div&gt;
+  );
+}
+
+<span class="keyword">export default</span> TodoList;
+</code></pre>
+
+                <h4><code>src/components/TodoList.module.css</code></h4>
+<pre><code>.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+.inputGroup {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.input {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+}
+.addButton {
+  padding: 12px 24px;
+  background-color: #0d6efd;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.todoList {
+  list-style: none;
+  padding: 0;
+}
+.todoItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+<span class="comment">/* 다크모드 대응 */</span>
+html.dark .container {
+  background-color: #2d2d2d;
+}
+html.dark .input {
+  background-color: #3d3d3d;
+  border-color: #555;
+  color: #eee;
+}
+</code></pre>
+                <p><code>App.jsx</code>에서 <code>&lt;TodoList /&gt;</code>를 렌더링하여 테스트해보세요.</p>
+            </section>
+
+
+                    <!--------------- Week 4 ---------------->
+
+
+                    <section id="week4" class="content-section">
+                <h2>4주차: 데이터 가져오기와 프로젝트 완성 (Effect)</h2>
+                <h3>🎯 목표</h3>
+                <ul>
+                    <li><code>useEffect</code> Hook을 사용해 컴포넌트의 'Side Effect'를 처리합니다.</li>
+                    <li><code>fetch</code> API를 사용해 외부 API에서 데이터를 가져옵니다. (비동기 처리)</li>
+                    <li>로딩/성공/실패 상태를 관리하여 UX를 개선합니다.</li>
+                    <li>Vercel 또는 Netlify에 최종 결과물을 배포합니다.</li>
+                </ul>
+
+                <h3>📚 핵심 개념</h3>
+                <h4><a href="https://velog.io/@sucream/그래서-useEffect는-언제-쓰는건데요" target="_blank">
+                    1. useEffect - Side Effect Hook
+                </a></h4>
+                <p><strong>Side Effect(부수 효과)</strong>란 컴포넌트 렌더링과 직접 관련 없는 작업을 말합니다. 예: API 호출, 타이머, DOM 직접 조작, 브라우저 localStorage 접근 등.</p>
+
+                <blockquote>
+                    <p><strong>useEffect는 언제 실행되나요?</strong><br/>
+                    컴포넌트가 화면에 렌더링된 '후'에 실행됩니다. 의존성 배열을 통해 실행 시점을 제어할 수 있습니다.</p>
+                </blockquote>
+
+<pre><code><span class="keyword">import</span> { useState, useEffect } <span class="keyword">from</span> <span class="string">'react'</span>;
+
+<span class="comment">// 1. 의존성 배열 없음 - 매번 렌더링 후 실행</span>
+<span class="function">useEffect</span>(() => {
+  console.log('렌더링될 때마다 실행됨');
+});
+
+<span class="comment">// 2. 빈 배열 [] - 최초 1회만 실행 (마운트 시)</span>
+<span class="function">useEffect</span>(() => {
+  console.log('컴포넌트가 처음 렌더링될 때만 실행');
+  <span class="comment">// API 호출은 보통 여기서!</span>
+}, []);
+
+<span class="comment">// 3. 특정 값 의존 - 해당 값이 변경될 때만 실행</span>
+<span class="function">useEffect</span>(() => {
+  console.log(`count가 ${count}로 변경됨`);
+  document.title = `클릭 횟수: ${count}`;
+}, [count]); <span class="comment">// count가 바뀔 때마다 실행</span>
+
+<span class="comment">// 4. Clean-up 함수 - 컴포넌트 언마운트</span>
+<span class="function">useEffect</span>(() => {
+  <span class="keyword">const</span> timer = <span class="function">setInterval</span>(() => { <span class="comment">/*...*/</span> }, 1000);
+  <span class="comment">// clean-up: 컴포넌트가 사라질 때 타이머 정리</span>
+  <span class="keyword">return</span> () => {
+    <span class="function">clearInterval</span>(timer);
+  };
+}, []);
+</code></pre>
+
+                <br><br><hr>
+                <h3>💻 실습: 포스트 목록 가져오기</h3>
+                <p>무료 API인 <a href="https://velog.io/@tejava7177/JSON-Placeholder로-REST-API-실습하기" target="_blank" rel="noopener noreferrer">JSONPlaceholder</a>를 사용하여 블로그 포스트 목록을 가져와봅니다. API 키가 필요 없어 바로 실습할 수 있습니다.</p>
+
+                <h4><code>src/components/PostList.jsx</code></h4>
+<pre><code><span class="keyword">import</span> { useState, useEffect } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> styles <span class="keyword">from</span> <span class="string">'./PostList.module.css'</span>;
+
+<span class="keyword">function</span> <span class="function">PostList</span>() {
+  <span class="keyword">const</span> [posts, setPosts] = <span class="function">useState</span>([]);
+  <span class="keyword">const</span> [loading, setLoading] = <span class="function">useState</span>(true);
+  <span class="keyword">const</span> [error, setError] = <span class="function">useState</span>(null);
+
+  <span class="comment">// 최초 1회만 API 호출 (의존성 배열이 빈 배열)</span>
+  <span class="function">useEffect</span>(() => {
+    <span class="keyword">const</span> <span class="function">fetchPosts</span> = <span class="keyword">async</span> () => {
+      <span class="keyword">try</span> {
+        <span class="function">setLoading</span>(true);
+        <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(
+          <span class="string">'https://jsonplaceholder.typicode.com/posts'</span>
+        );
+        <span class="keyword">if</span> (!response.ok) {
+          <span class="keyword">throw new</span> <span class="function">Error</span>(<span class="string">'데이터를 불러오는 데 실패했습니다'</span>);
+        }
+        <span class="keyword">const</span> data = <span class="keyword">await</span> response.<span class="function">json</span>();
+        <span class="function">setPosts</span>(data.slice(0, 10)); <span class="comment">// 처음 10개만 표시</span>
+        <span class="function">setError</span>(null);
+      } <span class="keyword">catch</span> (err) {
+        <span class="function">setError</span>(err.message);
+      } <span class="keyword">finally</span> {
+        <span class="function">setLoading</span>(false);
+      }
+    };
+    <span class="function">fetchPosts</span>();
+  }, []); <span class="comment">// 빈 배열: 컴포넌트 마운트 시 1회만 실행</span>
+
+  <span class="comment">// 1. 로딩 중일 때</span>
+  <span class="keyword">if</span> (loading) {
+    <span class="keyword">return</span> &lt;div <span class="function">className</span>={styles.loading}&gt;포스트를 불러오는 중...&lt;/div&gt;;
+  }
+
+  <span class="comment">// 2. 에러 발생 시</span>
+  <span class="keyword">if</span> (error) {
+    <span class="keyword">return</span> &lt;div <span class="function">className</span>={styles.error}&gt;⚠️ 에러: {error}&lt;/div&gt;;
+  }
+
+  <span class="comment">// 3. 성공: 데이터 렌더링</span>
+  <span class="keyword">return</span> (
+    &lt;div <span class="function">className</span>={styles.container}&gt;
+      &lt;h2&gt;📰 최신 포스트&lt;/h2&gt;
+      &lt;div <span class="function">className</span>={styles.postList}&gt;
+        {posts.<span class="function">map</span>((post) => (
+          &lt;article <span class="function">key</span>={post.id} <span class="function">className</span>={styles.postCard}&gt;
+            &lt;h3 <span class="function">className</span>={styles.postTitle}&gt;{post.title}&lt;/h3&gt;
+            &lt;p <span class="function">className</span>={styles.postBody}&gt;{post.body.substring(0, 100)}...&lt;/p&gt;
+          &lt;/article&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="keyword">export default</span> PostList;
+</code></pre>
+
+                <h4><code>src/components/PostList.module.css</code></h4>
+<pre><code>.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.loading, .error {
+  text-align: center;
+  font-size: 1.2em;
+  padding: 40px;
+  border-radius: 8px;
+}
+.loading { background-color: #f8f9fa; color: #555; }
+.error { background-color: #fff3f3; color: #d9480f; border: 1px solid #ffc9c9; }
+
+.postList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+.postCard {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.postTitle {
+  font-size: 1.2em;
+  font-weight: 600;
+  color: #333;
+  margin-top: 0;
+}
+.postBody {
+  font-size: 1em;
+  color: #666;
+}
+
+<span class="comment">/* 다크모드 대응 */</span>
+html.dark .loading { background-color: #333; color: #ccc; }
+html.dark .error { background-color: #4a2c2c; color: #faa; border-color: #6a3c3c; }
+html.dark .postCard { background-color: #2d2d2d; border-color: #444; }
+html.dark .postTitle { color: #eee; }
+html.dark .postBody { color: #bbb; }
+</code></pre>
+
+                <br><br><hr>
+                <h3>🚀 4주차 내용 이후?</h3>
+                <h4>1. 자동 <i>빌드</i> 및 배포</h4>
+                <p>Github Pages 외의 호스팅 사이트 이용.</p>
+                <ol>
+                    <li>스터디 프로젝트를 Github 리포지토리에 push합니다.</li>
+                    <li><a href="https://vercel.com/" target="_blank">Vercel</a> 또는 <a href="https://www.netlify.com/" target="_blank">Netlify</a>에 가입합니다.</li>
+                    <li>'Import Project'에서 내 Github 리포지토리를 선택합니다.</li>
+                    <li>빌드 설정이 자동으로 감지됩니다. (Vite) 'Deploy' 버튼을 누르면 끝입니다.</li>
+                </ol>
+                
+                <h4>2. 다음 스터디 주제</h4>
+                <ul>
+                    <li><strong><a href="https://velog.io/@kandy1002/React-Router-Dom-개념잡기" target="_blank">React Router DOM</a> :</strong> 여러 페이지(홈, 상세, 어바웃)를 만드는 라우팅 라이브러리</li>
+                    <li><strong><a href="https://www.youtube.com/playlist?list=PLZ5oZ2KmQEYjwhSxjB_74PoU6pmFzgVMO" target="_blank">심화 Hooks</a></strong>
+                    <li>
+                        <strong>TypeScript:</strong> React 프로젝트에 타입 안정성 추가하기.
+                        <ol style="font-size: 0.9rem; padding: 0.4rem;">
+                            <li>
+                                <a href="https://inpa.tistory.com/entry/TS-📘-TypeScript-소개-개발-환경-설정-총정리-tsconfig" target="_blank">TypeScript 시작하기</a>
+                                 / 
+                                <a href="https://youtu.be/xkpcNolC270?si=19zQeutCeMDEoz1Y" target="_blank">TS 쓰는 이유 & 필수 문법 정리 영상</a>
+                            </li>
+                            <li><a href="https://www.youtube.com/watch?v=ydkQlJhodio" target="_blank" rel="noopener noreferrer">React + TypeScript</a></li>
+                        </ol>
+                    </li>
+                    <li><strong><a href="https://www.youtube.com/playlist?list=PLuHgQVnccGMCwxXsQuEoG-JJ7RlwtNdwJ" target="_blank">Next.js</a> :</strong> React로 간단한 풀스택(Backend-for-Frontend) 개발하기.</li>
+                    <li><strong><a href="https://nykim.work/116" target="_blank">Gatsby.js</a> :</strong> React의 블로그 특화 정적 페이지 빌드 도구</li>
+                </ul>
+            </section>
+                </main>
+            </div>
+        </div>
+
+        <!-- Mobile TOC Toggle Button -->
+        <button class="mobile-toc-toggle" id="mobileTocToggle">☰</button>
+    </div>
+
+    <script>
+        // 테마 전환
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+        
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        // 저장된 테마 불러오기
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            html.classList.add('dark');
+        }
+
+        // 탭 전환
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const contentSections = document.querySelectorAll('.content-section');
+
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.target;
+                
+                navTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                contentSections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === target) {
+                        section.classList.add('active');
+                    }
+                });
+
+                // 탭 전환 시 목차 재생성
+                generateTOC();
+            });
+        });
+
+        // 목차 생성 함수
+        function generateTOC() {
+            const tocList = document.getElementById('tocList');
+            const activeSection = document.querySelector('.content-section.active');
+            
+            if (!activeSection) return;
+
+            // 현재 활성 섹션의 h2, h3, h4 찾기
+            const headings = activeSection.querySelectorAll('h2, h3, h4');
+            
+            // 목차 초기화
+            tocList.innerHTML = '';
+
+            headings.forEach((heading, index) => {
+                const level = heading.tagName.toLowerCase().replace('h', '');
+                const text = heading.textContent;
+                
+                // 헤딩에 id 추가 (없는 경우)
+                if (!heading.id) {
+                    heading.id = `heading-${index}`;
+                }
+
+                // 목차 항목 생성
+                const li = document.createElement('li');
+                li.className = 'toc-item';
+                li.setAttribute('data-level', level);
+
+                const a = document.createElement('a');
+                a.href = `#${heading.id}`;
+                a.className = 'toc-link';
+                a.textContent = text;
+                
+                // 클릭 이벤트
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    
+                    // 활성 상태 업데이트
+                    document.querySelectorAll('.toc-link').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    a.classList.add('active');
+                });
+
+                li.appendChild(a);
+                tocList.appendChild(li);
+            });
+        }
+
+        // 스크롤 시 활성 목차 항목 업데이트
+        let isScrolling = false;
+        window.addEventListener('scroll', () => {
+            if (isScrolling) return;
+            
+            isScrolling = true;
+            setTimeout(() => {
+                const activeSection = document.querySelector('.content-section.active');
+                if (!activeSection) return;
+
+                const headings = activeSection.querySelectorAll('h2, h3, h4');
+                const scrollPosition = window.scrollY + 100;
+
+                let currentHeading = null;
+                headings.forEach(heading => {
+                    if (heading.offsetTop <= scrollPosition) {
+                        currentHeading = heading;
+                    }
+                });
+
+                if (currentHeading) {
+                    document.querySelectorAll('.toc-link').forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${currentHeading.id}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+                
+                isScrolling = false;
+            }, 100);
+        });
+
+        // 목차 사이드바 토글
+        const tocSidebar = document.getElementById('tocSidebar');
+        const mainContent = document.getElementById('mainContent');
+        const tocToggleBtn = document.getElementById('tocToggleBtn');
+        const mobileTocToggle = document.getElementById('mobileTocToggle');
+
+        tocToggleBtn.addEventListener('click', () => {
+            tocSidebar.classList.toggle('hidden');
+            mainContent.classList.toggle('expanded');
+            tocToggleBtn.textContent = tocSidebar.classList.contains('hidden') ? '보이기' : '숨기기';
+        });
+
+        mobileTocToggle.addEventListener('click', () => {
+            tocSidebar.classList.toggle('visible');
+        });
+
+        // MutationObserver로 DOM 변경 감지
+        const observer = new MutationObserver((mutations) => {
+            let shouldRegenerate = false;
+            
+            mutations.forEach(mutation => {
+                // 헤딩 태그가 추가/제거되었는지 확인
+                mutation.addedNodes.forEach(node => {
+                    if (node.nodeType === 1 && (node.matches('h2, h3, h4') || node.querySelector('h2, h3, h4'))) {
+                        shouldRegenerate = true;
+                    }
+                });
+                
+                mutation.removedNodes.forEach(node => {
+                    if (node.nodeType === 1 && (node.matches('h2, h3, h4') || node.querySelector('h2, h3, h4'))) {
+                        shouldRegenerate = true;
+                    }
+                });
+
+                // 텍스트 내용 변경 감지
+                if (mutation.type === 'characterData' || mutation.type === 'childList') {
+                    const target = mutation.target;
+                    if (target.nodeType === 1 && target.matches('h2, h3, h4')) {
+                        shouldRegenerate = true;
+                    }
+                }
+            });
+
+            if (shouldRegenerate) {
+                generateTOC();
+            }
+        });
+
+        // 옵저버 시작
+        const mainContentArea = document.getElementById('mainContentArea');
+        observer.observe(mainContentArea, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            characterDataOldValue: true
+        });
+
+        // 초기 목차 생성
+        generateTOC();
+    </script>
+</body>
+</html>
